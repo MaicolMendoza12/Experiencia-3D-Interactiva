@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="description" content="Experiencia 3D Interactiva — Galaxia por MayTec" />
+  <title>MayTec — Experiencia 3D Galaxia</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Canvas 3D -->
+  <canvas id="galaxy-canvas"></canvas>
+
+  <!-- Overlay negro para transición inicial -->
+  <div id="overlay">
+    <div class="overlay-content">
+      <div class="brand">
+        <div class="brand-logo">
+          <span class="brand-icon">&#9672;</span>
+        </div>
+        <h1 class="brand-name">May<span class="brand-accent">Tec</span></h1>
+        <p class="brand-tagline">Experiencia 3D Interactiva</p>
+      </div>
+      <button id="start-btn">
+        <span class="btn-icon">&#9654;</span>
+        <span class="btn-text">Iniciar Experiencia</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Flash blanco -->
+  <div id="flash"></div>
+
+  <!-- Travel Overlay (efectos visuales durante viaje) -->
+  <div id="travel-overlay">
+    <div id="speed-lines"></div>
+    <div id="travel-vignette"></div>
+    <p id="travel-text"></p>
+  </div>
+
+  <!-- Marca de agua MayTec -->
+  <div id="watermark" class="hidden">
+    <span class="wm-icon">&#9672;</span> May<span class="wm-accent">Tec</span>
+  </div>
+
+  <!-- Botón toggle panel (móvil) -->
+  <button id="panel-toggle" class="glass-btn hidden" aria-label="Abrir controles">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+    </svg>
+  </button>
+
+  <!-- Panel de control Glassmorphism -->
+  <div id="control-panel" class="glass-panel hidden">
+    <div class="panel-header">
+      <h2 class="panel-title">Controles</h2>
+      <button id="panel-close" class="panel-close-btn" aria-label="Cerrar panel">&times;</button>
+    </div>
+
+    <div class="control-group">
+      <label for="brightness-slider">Brillo</label>
+      <input type="range" id="brightness-slider" min="0.1" max="3.0" step="0.05" value="1.0" />
+      <span id="brightness-value" class="value-display">1.00</span>
+    </div>
+
+    <div class="control-group">
+      <label for="speed-slider">Velocidad</label>
+      <input type="range" id="speed-slider" min="0.1" max="5.0" step="0.1" value="1.0" />
+      <span id="speed-value" class="value-display">1.00</span>
+    </div>
+
+    <div class="control-group">
+      <label for="particle-size-slider">Tamaño Partículas</label>
+      <input type="range" id="particle-size-slider" min="0.5" max="5.0" step="0.1" value="2.0" />
+      <span id="particle-size-value" class="value-display">2.00</span>
+    </div>
+
+    <div class="control-group">
+      <label for="nebula-color">Color Nebulosa</label>
+      <input type="color" id="nebula-color" value="#4a00e0" />
+    </div>
+
+    <div class="control-group">
+      <label for="accent-color">Color Acento</label>
+      <input type="color" id="accent-color" value="#00d4ff" />
+    </div>
+
+    <div class="control-group toggle-group">
+      <label>Animación</label>
+      <button id="toggle-animation" class="toggle-btn active">
+        <span class="toggle-indicator"></span>
+        <span class="toggle-label">ON</span>
+      </button>
+    </div>
+
+    <div class="control-group toggle-group">
+      <label>Interacción Táctil</label>
+      <button id="toggle-mouse" class="toggle-btn active">
+        <span class="toggle-indicator"></span>
+        <span class="toggle-label">ON</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Scripts locales (evita bloqueo de Tracking Prevention) -->
+  <script src="lib/three.min.js"></script>
+  <script src="lib/gsap.min.js"></script>
+  <script src="js/shaders.js"></script>
+  <script src="js/galaxy.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

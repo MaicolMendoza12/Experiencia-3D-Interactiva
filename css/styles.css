@@ -1,0 +1,622 @@
+/* ============================================
+   MayTec — Experiencia 3D Interactiva
+   ============================================ */
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+  color: #fff;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  touch-action: none;
+}
+
+/* ---- Canvas 3D ---- */
+#galaxy-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  touch-action: none;
+}
+
+/* ---- Overlay Inicial ---- */
+#overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.8s ease;
+}
+
+#overlay.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.overlay-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+}
+
+/* ---- Branding MayTec ---- */
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-logo {
+  width: 70px;
+  height: 70px;
+  border: 2px solid rgba(0, 212, 255, 0.4);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+
+.brand-icon {
+  font-size: 2rem;
+  color: #00d4ff;
+  filter: drop-shadow(0 0 8px rgba(0, 212, 255, 0.6));
+}
+
+.brand-name {
+  font-size: 2.6rem;
+  font-weight: 300;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.brand-accent {
+  font-weight: 700;
+  color: #00d4ff;
+  text-shadow: 0 0 20px rgba(0, 212, 255, 0.4);
+}
+
+.brand-tagline {
+  font-size: 0.75rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.35);
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(0, 212, 255, 0.15); }
+  50% { box-shadow: 0 0 40px rgba(0, 212, 255, 0.35); }
+}
+
+#start-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 36px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50px;
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #fff;
+  font-size: 0.9rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.35s ease;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#start-btn:hover,
+#start-btn:active {
+  background: rgba(0, 212, 255, 0.1);
+  border-color: rgba(0, 212, 255, 0.5);
+  transform: scale(1.05);
+  box-shadow: 0 0 40px rgba(0, 212, 255, 0.15);
+}
+
+#start-btn .btn-icon {
+  font-size: 1.2rem;
+  color: #00d4ff;
+}
+
+/* ---- Flash Blanco ---- */
+#flash {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---- Travel Overlay ---- */
+#travel-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+#travel-overlay.active {
+  opacity: 1;
+}
+
+/* Speed Lines — líneas de velocidad radiales */
+#speed-lines {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  background:
+    repeating-conic-gradient(
+      from 0deg at 50% 50%,
+      transparent 0deg,
+      rgba(180, 210, 255, 0.04) 0.5deg,
+      transparent 1deg,
+      transparent 3deg
+    );
+  animation: speedSpin 0.5s linear infinite;
+  mask-image: radial-gradient(ellipse at center, transparent 15%, black 50%, transparent 98%);
+  -webkit-mask-image: radial-gradient(ellipse at center, transparent 15%, black 50%, transparent 98%);
+}
+
+#speed-lines.active {
+  opacity: 1;
+}
+
+@keyframes speedSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(3deg); }
+}
+
+/* Vignette — viñeta oscura durante viaje */
+#travel-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 30%,
+    rgba(0, 0, 0, 0.5) 70%,
+    rgba(0, 0, 0, 0.85) 100%
+  );
+}
+
+/* Travel Text */
+#travel-text {
+  position: absolute;
+  bottom: 15%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.85rem;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: rgba(180, 210, 255, 0.7);
+  text-shadow: 0 0 15px rgba(0, 150, 255, 0.4);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+/* ---- Watermark MayTec ---- */
+#watermark {
+  position: fixed;
+  bottom: 16px;
+  left: 20px;
+  z-index: 40;
+  font-size: 0.7rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.2);
+  pointer-events: none;
+  transition: opacity 0.8s ease;
+}
+
+#watermark.hidden {
+  opacity: 0;
+}
+
+.wm-icon {
+  color: rgba(0, 212, 255, 0.3);
+  margin-right: 2px;
+}
+
+.wm-accent {
+  color: rgba(0, 212, 255, 0.35);
+  font-weight: 600;
+}
+
+/* ---- Botón Toggle Panel (móvil) ---- */
+.glass-btn {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 55;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  color: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.glass-btn:active {
+  background: rgba(0, 212, 255, 0.15);
+  border-color: rgba(0, 212, 255, 0.4);
+}
+
+.glass-btn.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---- Panel Glassmorphism ---- */
+.glass-panel {
+  position: fixed;
+  top: 50%;
+  right: 24px;
+  transform: translateY(-50%);
+  z-index: 50;
+  width: 260px;
+  padding: 24px 20px;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+  max-height: 90vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.15) transparent;
+}
+
+.glass-panel::-webkit-scrollbar {
+  width: 4px;
+}
+.glass-panel::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 2px;
+}
+
+.glass-panel.hidden {
+  opacity: 0;
+  transform: translateY(-50%) translateX(30px);
+  pointer-events: none;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  position: relative;
+}
+
+.panel-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7);
+  text-align: center;
+}
+
+.panel-close-btn {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: -4px;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 1.2rem;
+  cursor: pointer;
+  line-height: 1;
+  transition: all 0.2s ease;
+}
+
+.panel-close-btn:active {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* ---- Controles ---- */
+.control-group {
+  margin-bottom: 18px;
+}
+
+.control-group:last-child {
+  margin-bottom: 0;
+}
+
+.control-group label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+  margin-bottom: 8px;
+}
+
+.value-display {
+  display: block;
+  text-align: right;
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.4);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Range Sliders ---- */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  outline: none;
+  cursor: pointer;
+  touch-action: pan-x;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  border: none;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.4);
+  transition: transform 0.2s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  border: none;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.4);
+}
+
+/* ---- Color Picker ---- */
+input[type="color"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 36px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  padding: 3px;
+}
+
+input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+input[type="color"]::-webkit-color-swatch {
+  border: none;
+  border-radius: 5px;
+}
+
+/* ---- Toggle Button ---- */
+.toggle-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.toggle-group label {
+  margin-bottom: 0;
+}
+
+.toggle-btn {
+  position: relative;
+  width: 52px;
+  height: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  padding: 0 3px;
+}
+
+.toggle-indicator {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  transition: all 0.3s ease;
+  transform: translateX(0);
+}
+
+.toggle-btn.active .toggle-indicator {
+  background: #00d4ff;
+  transform: translateX(22px);
+  box-shadow: 0 0 12px rgba(0, 212, 255, 0.5);
+}
+
+.toggle-btn.active {
+  border-color: rgba(0, 212, 255, 0.4);
+}
+
+.toggle-label {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---- Responsive ---- */
+
+/* Tablets */
+@media (max-width: 900px) {
+  .glass-panel {
+    width: 240px;
+    padding: 20px 16px;
+    right: 16px;
+  }
+}
+
+/* Teléfonos */
+@media (max-width: 600px) {
+  .brand-name {
+    font-size: 2rem;
+    letter-spacing: 4px;
+  }
+
+  .brand-logo {
+    width: 56px;
+    height: 56px;
+  }
+
+  .brand-icon {
+    font-size: 1.6rem;
+  }
+
+  #start-btn {
+    padding: 14px 28px;
+    font-size: 0.8rem;
+  }
+
+  .glass-panel {
+    right: 0;
+    left: 0;
+    top: auto;
+    bottom: 0;
+    transform: none;
+    width: 100%;
+    max-height: 55vh;
+    border-radius: 20px 20px 0 0;
+    padding: 20px 20px calc(env(safe-area-inset-bottom, 0px) + 16px);
+  }
+
+  .glass-panel.hidden {
+    transform: translateY(100%);
+    opacity: 1;
+  }
+
+  .panel-close-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #watermark {
+    bottom: 8px;
+    left: 12px;
+    font-size: 0.6rem;
+  }
+
+  .control-group {
+    margin-bottom: 14px;
+  }
+
+  .control-group label {
+    font-size: 0.68rem;
+  }
+}
+
+/* Teléfonos muy pequeños */
+@media (max-width: 360px) {
+  .brand-name {
+    font-size: 1.6rem;
+  }
+
+  .overlay-content {
+    gap: 30px;
+  }
+
+  .glass-panel {
+    max-height: 50vh;
+    padding: 16px 14px calc(env(safe-area-inset-bottom, 0px) + 12px);
+  }
+}
+
+/* Landscape en móvil */
+@media (max-height: 500px) and (orientation: landscape) {
+  .glass-panel {
+    top: 8px;
+    bottom: 8px;
+    right: 12px;
+    left: auto;
+    transform: none;
+    width: 220px;
+    max-height: none;
+    border-radius: 16px;
+  }
+
+  .glass-panel.hidden {
+    transform: translateX(100%);
+    opacity: 1;
+  }
+
+  .brand-name {
+    font-size: 1.8rem;
+  }
+
+  .brand-logo {
+    width: 48px;
+    height: 48px;
+  }
+
+  .overlay-content {
+    gap: 20px;
+  }
+}
+
+/* Safe area para iPhone con notch */
+@supports (padding: env(safe-area-inset-bottom)) {
+  #watermark {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+  }
+}
